@@ -1,0 +1,873 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Explorador de Industrias USA</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:ital,wght@0,300;0,400;0,500;1,300&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #0b0c10;
+  --bg2: #13141a;
+  --bg3: #1c1e27;
+  --border: rgba(255,255,255,0.07);
+  --text: #e8e9f0;
+  --muted: #6b6d7e;
+  --accent: #f0c040;
+  --red: #e05050;
+  --orange: #e07830;
+  --yellow: #d4a020;
+  --green: #40a060;
+  --blue: #4080d0;
+  --purple: #9060d0;
+  --teal: #30a090;
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+
+body {
+  background: var(--bg);
+  color: var(--text);
+  font-family: 'DM Sans', sans-serif;
+  font-weight: 300;
+  min-height: 100vh;
+}
+
+/* HEADER */
+header {
+  padding: 3rem 2rem 2rem;
+  border-bottom: 1px solid var(--border);
+  position: relative;
+  overflow: hidden;
+}
+header::before {
+  content: '';
+  position: absolute;
+  top: -60px; left: -60px;
+  width: 300px; height: 300px;
+  background: radial-gradient(circle, rgba(240,192,64,0.08) 0%, transparent 70%);
+  pointer-events: none;
+}
+.header-label {
+  font-family: 'Syne', sans-serif;
+  font-size: 10px;
+  letter-spacing: .25em;
+  text-transform: uppercase;
+  color: var(--accent);
+  margin-bottom: .75rem;
+}
+header h1 {
+  font-family: 'Syne', sans-serif;
+  font-size: clamp(1.8rem, 4vw, 3rem);
+  font-weight: 800;
+  line-height: 1.1;
+  letter-spacing: -.02em;
+  max-width: 700px;
+}
+header h1 span { color: var(--accent); }
+.header-sub {
+  margin-top: .75rem;
+  color: var(--muted);
+  font-size: .9rem;
+  max-width: 540px;
+  line-height: 1.6;
+}
+.header-meta {
+  margin-top: 1.25rem;
+  display: flex;
+  gap: 1.5rem;
+  flex-wrap: wrap;
+}
+.meta-item {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.meta-val {
+  font-family: 'Syne', sans-serif;
+  font-size: 1.4rem;
+  font-weight: 700;
+  color: var(--accent);
+}
+.meta-label {
+  font-size: 10px;
+  letter-spacing: .1em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+/* SORT BAR */
+.sort-bar {
+  padding: 1.25rem 2rem;
+  display: flex;
+  align-items: center;
+  gap: .5rem;
+  flex-wrap: wrap;
+  border-bottom: 1px solid var(--border);
+  background: var(--bg2);
+  position: sticky;
+  top: 0;
+  z-index: 100;
+}
+.sort-label {
+  font-size: 10px;
+  letter-spacing: .15em;
+  text-transform: uppercase;
+  color: var(--muted);
+  margin-right: .25rem;
+}
+.sort-btn {
+  padding: 5px 14px;
+  border-radius: 20px;
+  font-size: 11px;
+  font-family: 'DM Sans', sans-serif;
+  cursor: pointer;
+  border: 1px solid var(--border);
+  background: transparent;
+  color: var(--muted);
+  transition: all .2s;
+  white-space: nowrap;
+}
+.sort-btn:hover { color: var(--text); border-color: rgba(255,255,255,0.2); }
+
+/* LEGEND */
+.legend-bar {
+  padding: .75rem 2rem;
+  display: flex;
+  gap: 1.25rem;
+  flex-wrap: wrap;
+  border-bottom: 1px solid var(--border);
+  background: var(--bg);
+}
+.leg {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 10px;
+  color: var(--muted);
+}
+.leg-dot {
+  width: 8px; height: 8px;
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+
+/* SECTION TITLE */
+.section-divider {
+  padding: .6rem 2rem .3rem;
+  font-family: 'Syne', sans-serif;
+  font-size: 10px;
+  letter-spacing: .2em;
+  text-transform: uppercase;
+  color: var(--muted);
+  border-top: 1px solid var(--border);
+  margin-top: .25rem;
+}
+
+/* SECTOR CARD */
+.sector-card {
+  border-bottom: 1px solid var(--border);
+  transition: background .15s;
+  cursor: pointer;
+}
+.sector-card:hover .card-header { background: var(--bg3); }
+.card-header {
+  padding: .9rem 2rem;
+  display: grid;
+  grid-template-columns: 28px 230px 1fr 90px;
+  align-items: center;
+  gap: 12px;
+  transition: background .15s;
+}
+.card-num {
+  font-family: 'Syne', sans-serif;
+  font-size: 11px;
+  color: var(--muted);
+  text-align: right;
+}
+.card-name-wrap {}
+.card-name {
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--text);
+  line-height: 1.3;
+}
+.card-badges {
+  display: flex;
+  gap: 4px;
+  flex-wrap: wrap;
+  margin-top: 3px;
+}
+.badge {
+  font-size: 9px;
+  padding: 1px 6px;
+  border-radius: 3px;
+  font-weight: 500;
+  border: 1px solid;
+  white-space: nowrap;
+}
+.bars-wrap {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+.bar-row-item {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.bar-track {
+  flex: 1;
+  height: 10px;
+  background: rgba(255,255,255,0.06);
+  border-radius: 2px;
+  overflow: hidden;
+}
+.bar-fill {
+  height: 100%;
+  border-radius: 2px;
+  transition: width .5s ease;
+}
+.bar-val {
+  font-size: 9px;
+  min-width: 36px;
+  text-align: right;
+  font-weight: 500;
+}
+.expand-icon {
+  font-size: 16px;
+  color: var(--muted);
+  text-align: center;
+  transition: transform .25s;
+  user-select: none;
+}
+.sector-card.open .expand-icon { transform: rotate(180deg); }
+.sector-card.open .card-header { border-left: 3px solid var(--sector-color, #f0c040); padding-left: calc(2rem - 3px); }
+
+/* EXPANDABLE PANEL */
+.card-panel {
+  display: none;
+  background: var(--bg2);
+  border-top: 1px solid var(--border);
+  padding: 1.25rem 2rem 1.5rem;
+}
+.sector-card.open .card-panel { display: block; }
+.panel-title {
+  font-family: 'Syne', sans-serif;
+  font-size: 10px;
+  letter-spacing: .2em;
+  text-transform: uppercase;
+  color: var(--muted);
+  margin-bottom: .85rem;
+}
+.business-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+  gap: .6rem;
+}
+.biz-card {
+  background: var(--bg3);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: .7rem .9rem;
+  transition: border-color .15s, transform .15s;
+}
+.biz-card:hover {
+  border-color: rgba(255,255,255,0.18);
+  transform: translateY(-1px);
+}
+.biz-icon { font-size: 1.2rem; margin-bottom: .3rem; }
+.biz-name {
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--text);
+  margin-bottom: 3px;
+}
+.biz-desc {
+  font-size: 10px;
+  color: var(--muted);
+  line-height: 1.4;
+}
+.panel-metrics {
+  margin-top: 1.25rem;
+  display: flex;
+  flex-direction: column;
+  gap: .65rem;
+}
+.panel-metric-title {
+  font-family: 'Syne', sans-serif;
+  font-size: 10px;
+  letter-spacing: .2em;
+  text-transform: uppercase;
+  color: var(--muted);
+  margin-bottom: .25rem;
+}
+.pm-row {
+  display: grid;
+  grid-template-columns: 180px 1fr 60px;
+  align-items: center;
+  gap: 10px;
+}
+.pm-label {
+  font-size: 11px;
+  color: var(--muted);
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.pm-dot { width: 7px; height: 7px; border-radius: 50%; flex-shrink: 0; }
+.pm-track {
+  height: 14px;
+  background: rgba(255,255,255,0.06);
+  border-radius: 4px;
+  overflow: hidden;
+  position: relative;
+}
+.pm-fill {
+  height: 100%;
+  border-radius: 4px;
+  transition: width .7s cubic-bezier(.4,0,.2,1);
+  position: relative;
+}
+.pm-fill::after {
+  content: '';
+  position: absolute;
+  top: 0; left: 0; right: 0; bottom: 0;
+  background: linear-gradient(90deg, transparent 0%, rgba(255,255,255,0.12) 100%);
+  border-radius: 4px;
+}
+.pm-val {
+  font-family: 'Syne', sans-serif;
+  font-size: 12px;
+  font-weight: 700;
+  text-align: right;
+}
+@media (max-width: 600px) {
+  .pm-row { grid-template-columns: 130px 1fr 50px; }
+}
+
+@media (max-width: 700px) {
+  .card-header { grid-template-columns: 24px 1fr 60px; }
+  .bars-wrap { display: none; }
+  header { padding: 2rem 1rem 1.5rem; }
+  .sort-bar, .legend-bar { padding: .75rem 1rem; }
+  .section-divider, .card-header { padding-left: 1rem; padding-right: 1rem; }
+  .card-panel { padding: 1rem; }
+}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="header-label">Análisis de Mercado · EE.UU. 2024–2026</div>
+  <h1>Los <span>20 Sectores</span> de la Economía Americana</h1>
+  <p class="header-sub">Compara tamaño de mercado, dificultad de entrada, margen neto, supervivencia a 10 años y nivel de competencia. Haz clic en cualquier sector para ver ejemplos de negocios.</p>
+  <div class="header-meta">
+    <div class="meta-item"><div class="meta-val">20</div><div class="meta-label">Sectores NAICS</div></div>
+    <div class="meta-item"><div class="meta-val">$29.2T</div><div class="meta-label">PIB total EE.UU.</div></div>
+    <div class="meta-item"><div class="meta-val">34.7%</div><div class="meta-label">Supervivencia promedio 10 años</div></div>
+    <div class="meta-item"><div class="meta-val">8.5%</div><div class="meta-label">Margen neto promedio</div></div>
+  </div>
+</header>
+
+<div class="sort-bar">
+  <span class="sort-label">Ordenar por</span>
+  <button class="sort-btn active" data-color="#4080d0" onclick="setSort('market', this)">📦 Tamaño de mercado</button>
+  <button class="sort-btn" data-color="#e05050" onclick="setSort('difficulty', this)">🎯 Dificultad de entrada</button>
+  <button class="sort-btn" data-color="#9060d0" onclick="setSort('margin', this)">💰 Margen neto</button>
+  <button class="sort-btn" data-color="#40a060" onclick="setSort('survival', this)">🛡️ Supervivencia</button>
+  <button class="sort-btn" data-color="#e07830" onclick="setSort('competition', this)">⚔️ Competencia</button>
+</div>
+
+<div class="legend-bar">
+  <div class="leg"><div class="leg-dot" style="background:#4080d0"></div>Tamaño mercado (PIB)</div>
+  <div class="leg"><div class="leg-dot" style="background:#e05050"></div>Dificultad entrada</div>
+  <div class="leg"><div class="leg-dot" style="background:#9060d0"></div>Margen neto</div>
+  <div class="leg"><div class="leg-dot" style="background:#40a060"></div>Supervivencia 10 años</div>
+  <div class="leg"><div class="leg-dot" style="background:#e07830"></div>Competencia</div>
+  <div class="leg" style="margin-left:auto; font-size:11px; color:var(--muted);">↓ clic para ver ejemplos</div>
+</div>
+
+<div id="list"></div>
+
+<script>
+const sectors = [
+  {
+    name: "Finanzas, seguros y bienes raíces",
+    market: 6200, dif: 82, net: 22.0, surv: 34.5, comp: 38,
+    compLabel: "Media-baja", difLabel: "Muy alta",
+    color: "#4080d0",
+    businesses: [
+      { icon: "🏦", name: "Banco comunitario", desc: "Préstamos y cuentas para negocios locales" },
+      { icon: "🏠", name: "Agencia inmobiliaria", desc: "Compra, venta y renta de propiedades" },
+      { icon: "📋", name: "Correduría de seguros", desc: "Seguros de vida, auto, hogar y salud" },
+      { icon: "💼", name: "Asesor financiero", desc: "Gestión de inversiones y retiro" },
+      { icon: "🏢", name: "Administrador de propiedades", desc: "Gestión de rentas residenciales/comerciales" },
+      { icon: "💳", name: "Empresa de préstamos", desc: "Créditos personales y empresariales" },
+    ]
+  },
+  {
+    name: "Manufactura",
+    market: 2900, dif: 78, net: 8.2, surv: 43.6, comp: 62,
+    compLabel: "Media", difLabel: "Alta",
+    color: "#9060d0",
+    businesses: [
+      { icon: "🔩", name: "Fabricación de partes metálicas", desc: "Piezas para industria automotriz o construcción" },
+      { icon: "🍫", name: "Producción de alimentos empacados", desc: "Snacks, salsas, productos gourmet" },
+      { icon: "👕", name: "Manufactura textil", desc: "Ropa, uniformes o telas especializadas" },
+      { icon: "🪑", name: "Mueblería artesanal", desc: "Muebles a medida para hogar y oficina" },
+      { icon: "🧴", name: "Productos de cuidado personal", desc: "Jabones, cremas, cosméticos naturales" },
+      { icon: "🔧", name: "Fabricación de herramientas", desc: "Herramientas especializadas o de nicho" },
+    ]
+  },
+  {
+    name: "Gobierno / sector público",
+    market: 2600, dif: 31, net: 6.5, surv: 31.5, comp: 25,
+    compLabel: "Baja", difLabel: "Baja",
+    color: "#6b6d7e",
+    businesses: [
+      { icon: "📝", name: "Consultoría gubernamental", desc: "Asesoría a agencias públicas" },
+      { icon: "🖥️", name: "Contratista IT del gobierno", desc: "Sistemas y software para entidades públicas" },
+      { icon: "🏗️", name: "Contratista de obra pública", desc: "Construcción de infraestructura" },
+      { icon: "🎓", name: "Proveedor de capacitación", desc: "Entrenamiento para empleados públicos" },
+    ]
+  },
+  {
+    name: "Salud y asistencia social",
+    market: 2500, dif: 50, net: 5.5, surv: 35.7, comp: 87,
+    compLabel: "Muy alta", difLabel: "Media",
+    color: "#30a090",
+    businesses: [
+      { icon: "🏠", name: "Home care / cuidado en hogar", desc: "Asistencia a adultos mayores o discapacitados" },
+      { icon: "👶", name: "Guardería / daycare", desc: "Cuidado infantil en casa o local" },
+      { icon: "🧠", name: "Consulta de salud mental", desc: "Psicología, terapia y consejería" },
+      { icon: "🦷", name: "Consultorio dental", desc: "Servicios odontológicos generales" },
+      { icon: "💪", name: "Fisioterapia", desc: "Rehabilitación física y terapia deportiva" },
+      { icon: "🚑", name: "Transporte médico no urgente", desc: "Traslado de pacientes a citas médicas" },
+      { icon: "💊", name: "Farmacia independiente", desc: "Venta de medicamentos y productos de salud" },
+    ]
+  },
+  {
+    name: "Servicios profesionales y técnicos",
+    market: 3800, dif: 18, net: 14.5, surv: 39.8, comp: 93,
+    compLabel: "Extrema", difLabel: "Muy baja",
+    color: "#f0c040",
+    businesses: [
+      { icon: "⚖️", name: "Bufete de abogados", desc: "Servicios legales especializados" },
+      { icon: "🧮", name: "Contabilidad y CPA", desc: "Impuestos, auditoría y consultoría financiera" },
+      { icon: "💻", name: "Desarrollo de software", desc: "Apps, sitios web y sistemas empresariales" },
+      { icon: "📊", name: "Consultoría de negocios", desc: "Estrategia, operaciones y gestión" },
+      { icon: "🎨", name: "Diseño gráfico / agencia creativa", desc: "Branding, marketing y diseño digital" },
+      { icon: "📢", name: "Agencia de marketing digital", desc: "SEO, redes sociales y publicidad online" },
+      { icon: "🔬", name: "Laboratorio de pruebas", desc: "Análisis y certificación de materiales" },
+      { icon: "🏛️", name: "Estudio de arquitectura", desc: "Diseño de edificios y espacios" },
+    ]
+  },
+  {
+    name: "Tecnología e información",
+    market: 1800, dif: 85, net: 17.8, surv: 29.1, comp: 32,
+    compLabel: "Baja", difLabel: "Muy alta",
+    color: "#4080d0",
+    businesses: [
+      { icon: "☁️", name: "Software SaaS", desc: "Herramientas digitales por suscripción" },
+      { icon: "🎮", name: "Desarrollo de videojuegos", desc: "Juegos móviles, PC o consola" },
+      { icon: "📡", name: "Proveedor de internet local", desc: "ISP para zonas rurales o comunidades" },
+      { icon: "🤖", name: "Soluciones de IA / automatización", desc: "Chatbots, RPA y analítica de datos" },
+      { icon: "🔐", name: "Ciberseguridad", desc: "Protección de sistemas y datos empresariales" },
+      { icon: "📺", name: "Producción de contenido digital", desc: "Podcasts, YouTube, streaming" },
+    ]
+  },
+  {
+    name: "Comercio minorista (retail)",
+    market: 1400, dif: 44, net: 4.5, surv: 41.7, comp: 90,
+    compLabel: "Muy alta", difLabel: "Media-baja",
+    color: "#e07830",
+    businesses: [
+      { icon: "🛒", name: "Tienda de conveniencia", desc: "Abarrotes, snacks y productos de primera necesidad" },
+      { icon: "👗", name: "Boutique de ropa", desc: "Ropa de nicho, local o importada" },
+      { icon: "📚", name: "Librería especializada", desc: "Libros de colección, comics, temáticos" },
+      { icon: "🌿", name: "Tienda de productos naturales", desc: "Orgánicos, suplementos y bienestar" },
+      { icon: "🐾", name: "Pet store", desc: "Alimentos, accesorios y cuidado de mascotas" },
+      { icon: "🛍️", name: "Tienda online (e-commerce)", desc: "Venta de productos vía Amazon, Shopify, etc." },
+    ]
+  },
+  {
+    name: "Comercio mayorista",
+    market: 1100, dif: 67, net: 2.8, surv: 32.1, comp: 70,
+    compLabel: "Alta", difLabel: "Alta",
+    color: "#e05050",
+    businesses: [
+      { icon: "🥩", name: "Distribuidora de alimentos", desc: "Proveedor para restaurantes y tiendas" },
+      { icon: "🔨", name: "Distribución de materiales de construcción", desc: "Madera, cemento, herramientas al mayoreo" },
+      { icon: "💊", name: "Distribución farmacéutica", desc: "Medicamentos para farmacias y clínicas" },
+      { icon: "📦", name: "Importador/exportador", desc: "Productos entre mercados internacionales" },
+      { icon: "🖥️", name: "Distribuidor de tecnología", desc: "Equipos y componentes electrónicos" },
+    ]
+  },
+  {
+    name: "Construcción",
+    market: 1000, dif: 40, net: 5.9, surv: 40.1, comp: 97,
+    compLabel: "Extrema", difLabel: "Media-baja",
+    color: "#d4a020",
+    businesses: [
+      { icon: "🔌", name: "Electricista contratista", desc: "Instalaciones eléctricas residenciales y comerciales" },
+      { icon: "🚿", name: "Plomero / Plomería", desc: "Instalación y reparación de tuberías" },
+      { icon: "🏗️", name: "Empresa de remodelación", desc: "Remodelaciones de cocinas, baños, interiores" },
+      { icon: "🌿", name: "Paisajismo y jardinería", desc: "Diseño y mantenimiento de jardines" },
+      { icon: "🪟", name: "Instalación de ventanas y puertas", desc: "Reemplazo y reparación de ventanas" },
+      { icon: "🏠", name: "Empresa general de construcción", desc: "Construcción de casas y edificios" },
+      { icon: "❄️", name: "HVAC (climatización)", desc: "Instalación y mantenimiento de A/C y calefacción" },
+    ]
+  },
+  {
+    name: "Transporte y almacenamiento",
+    market: 700, dif: 75, net: 4.4, surv: 35.2, comp: 50,
+    compLabel: "Media", difLabel: "Alta",
+    color: "#30a090",
+    businesses: [
+      { icon: "🚚", name: "Empresa de mudanzas", desc: "Traslado de muebles y bienes" },
+      { icon: "🚛", name: "Flota de camiones (trucking)", desc: "Transporte de carga entre ciudades" },
+      { icon: "📦", name: "Almacenamiento y fulfillment", desc: "Bodegas para e-commerce y distribución" },
+      { icon: "🚗", name: "Servicio de courier local", desc: "Entregas de última milla" },
+      { icon: "✈️", name: "Agente de carga (freight broker)", desc: "Intermediario entre transportistas y clientes" },
+    ]
+  },
+  {
+    name: "Farmacéutica / salud avanzada",
+    market: 750, dif: 89, net: 18.5, surv: 35.7, comp: 45,
+    compLabel: "Media-baja", difLabel: "Muy alta",
+    color: "#9060d0",
+    businesses: [
+      { icon: "🔬", name: "Laboratorio de diagnóstico clínico", desc: "Análisis de sangre, genética y biopsias" },
+      { icon: "💉", name: "Clínica de medicina preventiva", desc: "Vacunas, chequeos y medicina funcional" },
+      { icon: "🌿", name: "Suplementos nutricionales", desc: "Vitaminas, proteínas y productos naturales" },
+      { icon: "🩺", name: "Telemedicina / salud digital", desc: "Consultas médicas en línea" },
+      { icon: "🧬", name: "Pruebas genéticas directas al consumidor", desc: "Análisis de ADN para salud y herencia" },
+    ]
+  },
+  {
+    name: "Hospedaje y restaurantes",
+    market: 600, dif: 70, net: 3.2, surv: 38.2, comp: 95,
+    compLabel: "Extrema", difLabel: "Alta",
+    color: "#e05050",
+    businesses: [
+      { icon: "🍕", name: "Restaurante / taquería", desc: "Comida para llevar, local o delivery" },
+      { icon: "☕", name: "Cafetería artesanal", desc: "Café de especialidad y bebidas" },
+      { icon: "🏡", name: "Airbnb / renta corta", desc: "Alquiler de habitaciones o propiedades" },
+      { icon: "🍱", name: "Servicio de catering", desc: "Banquetes, eventos y comida empresarial" },
+      { icon: "🚚", name: "Food truck", desc: "Comida móvil en eventos y zonas comerciales" },
+      { icon: "🎂", name: "Pastelería / bakery", desc: "Pan, pasteles y repostería artesanal" },
+    ]
+  },
+  {
+    name: "Servicios administrativos",
+    market: 550, dif: 32, net: 7.0, surv: 33.8, comp: 80,
+    compLabel: "Alta", difLabel: "Baja",
+    color: "#40a060",
+    businesses: [
+      { icon: "🧹", name: "Empresa de limpieza comercial", desc: "Limpieza de oficinas, bodegas y locales" },
+      { icon: "🏠", name: "Limpieza residencial", desc: "Servicio de limpieza en hogares" },
+      { icon: "👷", name: "Agencia de personal temporal", desc: "Provisión de trabajadores a empresas" },
+      { icon: "📋", name: "Servicios de nómina y RRHH", desc: "Procesamiento de sueldos para pymes" },
+      { icon: "🔒", name: "Empresa de seguridad privada", desc: "Guardias y monitoreo de instalaciones" },
+      { icon: "🌿", name: "Control de plagas", desc: "Fumigación y exterminio residencial/comercial" },
+    ]
+  },
+  {
+    name: "Educación",
+    market: 360, dif: 52, net: 8.8, surv: 37.9, comp: 75,
+    compLabel: "Alta", difLabel: "Media",
+    color: "#f0c040",
+    businesses: [
+      { icon: "📖", name: "Centro de tutorías", desc: "Refuerzo escolar y preparación para exámenes" },
+      { icon: "🎸", name: "Escuela de música o arte", desc: "Clases de guitarra, piano, pintura, etc." },
+      { icon: "💻", name: "Cursos online (e-learning)", desc: "Plataforma o cursos digitales propios" },
+      { icon: "🗣️", name: "Escuela de idiomas", desc: "Inglés, español u otros idiomas" },
+      { icon: "🥋", name: "Academia de deportes o artes marciales", desc: "Karate, yoga, crossfit, natación" },
+      { icon: "👶", name: "Escuela de estimulación temprana", desc: "Desarrollo cognitivo para bebés y niños" },
+    ]
+  },
+  {
+    name: "Arte y entretenimiento",
+    market: 300, dif: 55, net: 7.4, surv: 37.5, comp: 85,
+    compLabel: "Muy alta", difLabel: "Media",
+    color: "#9060d0",
+    businesses: [
+      { icon: "📸", name: "Fotografía y videografía", desc: "Bodas, eventos corporativos y retratos" },
+      { icon: "🎭", name: "Organización de eventos", desc: "Fiestas, conciertos y eventos corporativos" },
+      { icon: "🎬", name: "Producción de video / podcast", desc: "Contenido para marcas y medios" },
+      { icon: "🎨", name: "Estudio de arte / galería", desc: "Venta y exhibición de obras originales" },
+      { icon: "🎪", name: "Sala de escape / entretenimiento", desc: "Escape rooms, realidad virtual, bowling" },
+      { icon: "🎵", name: "Estudio de grabación", desc: "Producción musical para artistas" },
+    ]
+  },
+  {
+    name: "Otros servicios",
+    market: 500, dif: 25, net: 6.5, surv: 38.2, comp: 83,
+    compLabel: "Muy alta", difLabel: "Baja",
+    color: "#40a060",
+    businesses: [
+      { icon: "✂️", name: "Salón de belleza / barbería", desc: "Cortes, tintes, uñas y estética" },
+      { icon: "👔", name: "Tintorería / lavandería", desc: "Limpieza y planchado de ropa" },
+      { icon: "🐶", name: "Cuidado de mascotas (pet sitting)", desc: "Paseo, cuidado y hospedaje de mascotas" },
+      { icon: "🏋️", name: "Gimnasio personal / coaching", desc: "Entrenamiento personal y bienestar" },
+      { icon: "🔧", name: "Reparación de electrodomésticos", desc: "Servicio técnico de equipos del hogar" },
+      { icon: "🚗", name: "Lavado y detailing de autos", desc: "Limpieza interior y exterior de vehículos" },
+    ]
+  },
+  {
+    name: "Servicios públicos (utilities)",
+    market: 380, dif: 93, net: 12.6, surv: 45.7, comp: 12,
+    compLabel: "Mínima", difLabel: "Extrema",
+    color: "#30a090",
+    businesses: [
+      { icon: "☀️", name: "Instalación solar residencial", desc: "Paneles solares para hogares y negocios" },
+      { icon: "🔋", name: "Almacenamiento de energía", desc: "Baterías y sistemas de respaldo energético" },
+      { icon: "💧", name: "Empresa de purificación de agua", desc: "Tratamiento y distribución de agua potable" },
+      { icon: "♻️", name: "Empresa de reciclaje especializado", desc: "Reciclaje de electrónicos, metales, etc." },
+      { icon: "🌬️", name: "Mantenimiento de sistemas HVAC", desc: "Servicio técnico de climatización" },
+      { icon: "⚡", name: "Electricista certificado en energías limpias", desc: "Instalación de cargadores EV y solar" },
+    ]
+  },
+  {
+    name: "Minería, petróleo y gas",
+    market: 450, dif: 97, net: 1.3, surv: 24.5, comp: 22,
+    compLabel: "Muy baja", difLabel: "Extrema",
+    color: "#e05050",
+    businesses: [
+      { icon: "⛽", name: "Distribuidora de combustible", desc: "Venta de gasolina y diésel a flotas" },
+      { icon: "🔩", name: "Proveedor de servicios a pozos", desc: "Mantenimiento y soporte para perforación" },
+      { icon: "🏭", name: "Planta de procesamiento de gas", desc: "Tratamiento de gas natural" },
+      { icon: "🚛", name: "Transporte de materiales peligrosos", desc: "Logística de combustibles y químicos" },
+    ]
+  },
+  {
+    name: "Residuos / medio ambiente",
+    market: 220, dif: 38, net: 8.2, surv: 37.5, comp: 58,
+    compLabel: "Media", difLabel: "Media-baja",
+    color: "#40a060",
+    businesses: [
+      { icon: "🗑️", name: "Empresa de recolección de basura", desc: "Servicio privado para comercios y barrios" },
+      { icon: "☣️", name: "Manejo de residuos peligrosos", desc: "Residuos médicos, químicos industriales" },
+      { icon: "🌱", name: "Consultoría ambiental", desc: "Permisos, estudios de impacto y cumplimiento" },
+      { icon: "♻️", name: "Centro de reciclaje", desc: "Compra y procesamiento de materiales reciclables" },
+      { icon: "🧪", name: "Remediación de suelos", desc: "Limpieza de terrenos contaminados" },
+    ]
+  },
+  {
+    name: "Agricultura",
+    market: 280, dif: 72, net: 3.9, surv: 50.5, comp: 68,
+    compLabel: "Alta", difLabel: "Alta",
+    color: "#40a060",
+    businesses: [
+      { icon: "🫐", name: "Granja de productos especiales", desc: "Berries, hierbas orgánicas, hongos gourmet" },
+      { icon: "🐔", name: "Avicultura / ganadería local", desc: "Pollos, huevos o ganado para mercados locales" },
+      { icon: "🌻", name: "Invernadero / vivero", desc: "Plantas, flores y vegetales en invernadero" },
+      { icon: "🐝", name: "Apicultura / miel artesanal", desc: "Producción y venta de miel y productos de abeja" },
+      { icon: "🌾", name: "Agricultura hidropónica", desc: "Cultivo sin suelo para restaurantes y tiendas" },
+      { icon: "🚜", name: "Servicios agrícolas", desc: "Renta de maquinaria, fumigación, cosecha" },
+    ]
+  },
+];
+
+const sortConfigs = {
+  market:     { key: 'market',  label: 'Tamaño mercado',   tiers: [
+    { min: 2000, label: '🔵 Gigante (> $2T)' },
+    { min: 700,  label: '🟢 Grande ($700B – $2T)' },
+    { min: 300,  label: '🟡 Mediano ($300B – $700B)' },
+    { min: 0,    label: '🔴 Pequeño (< $300B)' },
+  ]},
+  difficulty: { key: 'dif',    label: 'Dificultad',        tiers: [
+    { min: 85, label: '🔴 Extrema / Muy alta (85–100)' },
+    { min: 60, label: '🟠 Alta (60–84)' },
+    { min: 30, label: '🟡 Media (30–59)' },
+    { min: 0,  label: '🟢 Baja / Muy baja (0–29)' },
+  ]},
+  margin:     { key: 'net',    label: 'Margen neto',       tiers: [
+    { min: 15, label: '🟢 Alto (> 15%)' },
+    { min: 7,  label: '🟡 Medio (7–15%)' },
+    { min: 0,  label: '🔴 Bajo (< 7%)' },
+  ]},
+  survival:   { key: 'surv',  label: 'Supervivencia',      tiers: [
+    { min: 43, label: '🟢 Alta (> 43%)' },
+    { min: 36, label: '🟡 Media (36–43%)' },
+    { min: 0,  label: '🔴 Baja (< 36%)' },
+  ]},
+  competition:{ key: 'comp',  label: 'Competencia',        tiers: [
+    { min: 85, label: '🔴 Extrema / Muy alta' },
+    { min: 60, label: '🟠 Alta' },
+    { min: 35, label: '🟡 Media' },
+    { min: 0,  label: '🟢 Baja / Mínima' },
+  ]},
+};
+
+const barDefs = [
+  { key: 'market',  max: 7000, color: '#4080d0', fmt: v => v >= 1000 ? `$${(v/1000).toFixed(1)}T` : `$${v}B` },
+  { key: 'dif',     max: 100,  color: '#e05050', fmt: v => `${v}/100` },
+  { key: 'net',     max: 32,   color: '#9060d0', fmt: v => `${v}%` },
+  { key: 'surv',    max: 55,   color: '#40a060', fmt: v => `${v}%` },
+  { key: 'comp',    max: 100,  color: '#e07830', fmt: v => `${v}/100` },
+];
+
+let currentSort = 'market';
+let openCards = new Set();
+
+function getTier(val, tiers) {
+  for (const t of tiers) {
+    if (val >= t.min) return t.label;
+  }
+  return tiers[tiers.length-1].label;
+}
+
+function render() {
+  const cfg = sortConfigs[currentSort];
+  const sorted = [...sectors].sort((a,b) => b[cfg.key] - a[cfg.key]);
+  const list = document.getElementById('list');
+  list.innerHTML = '';
+
+  let prevTier = null;
+  sorted.forEach((s, i) => {
+    const tier = getTier(s[cfg.key], cfg.tiers);
+    if (tier !== prevTier) {
+      const div = document.createElement('div');
+      div.className = 'section-divider';
+      div.textContent = tier;
+      list.appendChild(div);
+      prevTier = tier;
+    }
+
+    const card = document.createElement('div');
+    card.className = 'sector-card' + (openCards.has(s.name) ? ' open' : '');
+    card.dataset.name = s.name;
+    card.style.setProperty('--sector-color', s.color);
+
+    const barsHtml = barDefs.map(b => `
+      <div class="bar-row-item">
+        <div class="bar-track">
+          <div class="bar-fill" style="width:${(s[b.key]/b.max*100).toFixed(1)}%; background:${s.color}77;"></div>
+        </div>
+        <span class="bar-val" style="color:${s.color}aa;">${b.fmt(s[b.key])}</span>
+      </div>
+    `).join('');
+
+    const bizHtml = s.businesses.map(b => `
+      <div class="biz-card">
+        <div class="biz-icon">${b.icon}</div>
+        <div class="biz-name">${b.name}</div>
+        <div class="biz-desc">${b.desc}</div>
+      </div>
+    `).join('');
+
+    const mLabel = s.market >= 1000 ? `$${(s.market/1000).toFixed(1)}T` : `$${s.market}B`;
+
+    card.innerHTML = `
+      <div class="card-header">
+        <div class="card-num" style="color:${s.color}88;">${i+1}</div>
+        <div class="card-name-wrap">
+          <div class="card-name" style="color:${s.color};">${s.name}</div>
+          <div class="card-badges">
+            <span class="badge" style="background:${s.color}18; color:${s.color}; border-color:${s.color}44;">${s.difLabel}</span>
+            <span class="badge" style="background:#e0783018; color:#e07830; border-color:#e0783044;">${s.compLabel} competencia</span>
+          </div>
+        </div>
+        <div class="bars-wrap">${barsHtml}</div>
+        <div class="expand-icon">⌄</div>
+      </div>
+      <div class="card-panel" style="border-top:2px solid ${s.color}55; background:linear-gradient(135deg, ${s.color}08 0%, #13141a 60%);">
+        <div class="panel-title" style="color:${s.color}cc;">▸ Ejemplos de negocios en este sector</div>
+        <div class="business-grid">
+          ${s.businesses.map(b => `
+            <div class="biz-card" style="border-color:${s.color}33; background:${s.color}0d;">
+              <div class="biz-icon">${b.icon}</div>
+              <div class="biz-name" style="color:${s.color}ee;">${b.name}</div>
+              <div class="biz-desc">${b.desc}</div>
+            </div>
+          `).join('')}
+        </div>
+        <div class="panel-metrics">
+          <div class="panel-metric-title" style="color:${s.color}99;">▸ Métricas del sector</div>
+          <div class="pm-row">
+            <div class="pm-label"><span class="pm-dot" style="background:${s.color};"></span>Tamaño de mercado</div>
+            <div class="pm-track" style="background:${s.color}15;"><div class="pm-fill" style="width:${(s.market/7000*100).toFixed(1)}%; background:linear-gradient(90deg,${s.color}66,${s.color}cc);"></div></div>
+            <div class="pm-val" style="color:${s.color};">${mLabel}</div>
+          </div>
+          <div class="pm-row">
+            <div class="pm-label"><span class="pm-dot" style="background:${s.color};"></span>Dificultad de entrada</div>
+            <div class="pm-track" style="background:${s.color}15;"><div class="pm-fill" style="width:${s.dif}%; background:linear-gradient(90deg,${s.color}66,${s.color}cc);"></div></div>
+            <div class="pm-val" style="color:${s.color};">${s.dif}%</div>
+          </div>
+          <div class="pm-row">
+            <div class="pm-label"><span class="pm-dot" style="background:${s.color};"></span>Margen neto</div>
+            <div class="pm-track" style="background:${s.color}15;"><div class="pm-fill" style="width:${(s.net/32*100).toFixed(1)}%; background:linear-gradient(90deg,${s.color}66,${s.color}cc);"></div></div>
+            <div class="pm-val" style="color:${s.color};">${s.net}%</div>
+          </div>
+          <div class="pm-row">
+            <div class="pm-label"><span class="pm-dot" style="background:${s.color};"></span>Supervivencia 10 años</div>
+            <div class="pm-track" style="background:${s.color}15;"><div class="pm-fill" style="width:${s.surv}%; background:linear-gradient(90deg,${s.color}66,${s.color}cc);"></div></div>
+            <div class="pm-val" style="color:${s.color};">${s.surv}%</div>
+          </div>
+          <div class="pm-row">
+            <div class="pm-label"><span class="pm-dot" style="background:${s.color};"></span>Nivel de competencia</div>
+            <div class="pm-track" style="background:${s.color}15;"><div class="pm-fill" style="width:${s.comp}%; background:linear-gradient(90deg,${s.color}66,${s.color}cc);"></div></div>
+            <div class="pm-val" style="color:${s.color};">${s.comp}%</div>
+          </div>
+        </div>
+      </div>
+    `;
+
+    card.querySelector('.card-header').addEventListener('click', () => {
+      const isOpen = card.classList.contains('open');
+      if (isOpen) {
+        card.classList.remove('open');
+        openCards.delete(s.name);
+      } else {
+        card.classList.add('open');
+        openCards.add(s.name);
+      }
+    });
+
+    list.appendChild(card);
+  });
+}
+
+function setSort(key, btn) {
+  currentSort = key;
+  document.querySelectorAll('.sort-btn').forEach(b => {
+    b.classList.remove('active');
+    b.style.background = '';
+    b.style.color = '';
+    b.style.borderColor = '';
+    b.style.fontWeight = '';
+  });
+  const c = btn.dataset.color || '#f0c040';
+  btn.classList.add('active');
+  btn.style.background = c;
+  btn.style.color = '#fff';
+  btn.style.borderColor = c;
+  btn.style.fontWeight = '500';
+  render();
+}
+
+render();
+document.addEventListener('DOMContentLoaded', function(){
+  const first = document.querySelector('.sort-btn[data-color="#4080d0"]');
+  if (first) {
+    first.style.background = '#4080d0';
+    first.style.color = '#fff';
+    first.style.borderColor = '#4080d0';
+    first.style.fontWeight = '500';
+  }
+});
+// Apply immediately too (in case DOMContentLoaded already fired)
+(function(){
+  const first = document.querySelector('.sort-btn[data-color="#4080d0"]');
+  if (first) {
+    first.style.background = '#4080d0';
+    first.style.color = '#fff';
+    first.style.borderColor = '#4080d0';
+    first.style.fontWeight = '500';
+  }
+})();
+</script>
+</body>
+</html>
